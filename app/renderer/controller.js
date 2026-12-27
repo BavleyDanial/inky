@@ -27,6 +27,10 @@ const NavHistory = require("./navHistory.js").NavHistory;
 const GotoAnything = require("./goto.js").GotoAnything;
 const i18n = require("./i18n.js");
 
+// The file to go back to with vim's "alternate file" mapping
+var currentInkFile = null;
+var previousInkFile = null;
+
 InkProject.setEvents({
     "newProject": (project) => {
         EditorView.focus();
@@ -44,6 +48,8 @@ InkProject.setEvents({
         NavView.highlightRelativePath(activeInk.relativePath());
     },
     "didSwitchToInkFile": (inkFile) => {
+        previousInkFile = currentInkFile;
+        currentInkFile = inkFile;
         var filename = inkFile.filename();
         ToolbarView.setTitle(filename);
         NavView.highlightRelativePath(inkFile.relativePath());
@@ -246,7 +252,14 @@ EditorView.setEvents({
         if (InkProject.currentProject && InkProject.currentProject.activeInkFile){
             NavView.updateCurrentKnot(InkProject.currentProject.activeInkFile, pos);
     }
-}
+},
+    "save": () => InkProject.currentProject.save(),
+    "toggleFileBrowser": () => NavView.toggle("#file-nav-wrapper", ".nav-toggle.button"),
+    "showPreviousFile": () => {
+        // May have been removed, or belong to a project that's no longer open
+        if( InkProject.currentProject.files.includes(previousInkFile) )
+            InkProject.currentProject.showInkFile(previousInkFile);
+    }
 });
 
 PlayerView.setEvents({

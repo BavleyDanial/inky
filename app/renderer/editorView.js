@@ -4,6 +4,7 @@ const TokenIterator = ace.require("ace/token_iterator").TokenIterator;
 const language_tools = ace.require("ace/ext/language_tools");
 
 const inkCompleter = require("./inkCompleter.js").inkCompleter;
+const enableVimMode = require("./vimMode.js").enableVimMode;
 
 var editorMarkers = [];
 var editorAnnotations = [];
@@ -17,7 +18,10 @@ var events = {
     change:         () => {},
     jumpToInclude:  () => {},
     jumpToSymbol:   () => {},
-    changedLine:    () => {}
+    changedLine:    () => {},
+    save:              () => {},
+    toggleFileBrowser: () => {},
+    showPreviousFile:  () => {}
 };
 
 editor.setShowPrintMargin(false);
@@ -43,6 +47,12 @@ editor.commands.removeCommand("jumptomatching")
 
 // Unbind CMD-ALT-S from Ace so we can use it for save js only
 editor.commands.removeCommand("sortlines");
+
+enableVimMode(editor, {
+    save:              () => events.save(),
+    toggleFileBrowser: () => events.toggleFileBrowser(),
+    showPreviousFile:  () => events.showPreviousFile()
+});
 
 // Unfortunately standard jquery events don't work since 
 // Ace turns pointer events off

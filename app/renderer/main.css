@@ -578,6 +578,29 @@ img.issue-icon.warning {
   text-decoration: underline;
 }
 
+/* Vim mode */
+#editor .vim-yank-flash {
+  position: absolute;
+  background: rgba(255, 170, 0, 0.45);
+}
+
+#editor.normal-mode .ace_cursor {
+  border: none;
+  background-color: #e07b00;
+}
+
+#editor .ace_dialog {
+  font-family: monospace;
+  padding: 0.3em 0.8em;
+}
+
+.window.dark #editor .ace_dialog,
+.window.contrast #editor .ace_dialog {
+  background: #1b1b1b;
+  border-color: #555;
+  color: #eee;
+}
+
 /* Hide cursor in unfocussed editor view */
 .ace_hidden-cursors {
   opacity:0

@@ -2532,7 +2532,10 @@ dom.importCssString(".normal-mode .ace_cursor{\
           finalHead = anchor;
         } else {
           text = cm.getSelection();
-          var replacement = fillArray('', ranges.length);
+          // inky patch: changing whole lines should leave an empty line behind,
+          // rather than joining on to the line below
+          var keepNewline = args.linewise && !vim.visualBlock && /\n$/.test(text);
+          var replacement = fillArray(keepNewline ? '\n' : '', ranges.length);
           cm.replaceSelections(replacement);
           finalHead = cursorMin(ranges[0].head, ranges[0].anchor);
         }

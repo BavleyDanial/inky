@@ -4,6 +4,7 @@ const Tokenizer = ace.require("ace/tokenizer").Tokenizer;
 const TextHighlightRules = ace.require("ace/mode/text_highlight_rules").TextHighlightRules;
 const BaseFoldMode = ace.require("ace/mode/folding/fold_mode").FoldMode;
 var Range = ace.require("ace/range").Range;
+const Behaviour = ace.require("ace/mode/behaviour").Behaviour;
 
 
 
@@ -688,7 +689,30 @@ var InkMode = function(instructionPrefix) {
 };
 oop.inherits(InkMode, TextMode);
 
+// Auto-close brackets. Ace's own CstyleBehaviour also pairs up quotes, which
+// gets in the way when writing prose with apostrophes and dialogue.
+const bracketBehaviour = new Behaviour();
+const brackets = { "{": "}", "(": ")", "[": "]" };
+bracketBehaviour.add("brackets", "insertion", (state, action, editor, session, text) => {
+    if( !editor.selection.isEmpty() ) return;
+
+    if( brackets[text] )
+        return { text: text + brackets[text], selection: [1, 1] };
+
+    // Type over an existing closing bracket, unless the line needs another one
+    const opening = Object.keys(brackets).find(b => brackets[b] == text);
+    if( opening ) {
+        const cursor = editor.getCursorPosition();
+        const line = session.getLine(cursor.row);
+        const count = (bracket) => line.split(bracket).length - 1;
+        if( line[cursor.column] == text && count(text) >= count(opening) )
+            session.remove(new Range(cursor.row, cursor.column, cursor.row, cursor.column+1));
+    }
+});
+
 (function() {
+    this.$behaviour = bracketBehaviour;
+
     // configure comment start/end characters
     this.lineCommentStart = "//";
     this.blockComment = {start: "/*", end: "*/"};

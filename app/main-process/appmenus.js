@@ -200,7 +200,8 @@ function refresh() {
                 },
                 {
                     label: i18n._('Save Project'),
-                    accelerator: 'CmdOrCtrl+S',
+                    // Ctrl+S belongs to vim mode, which saves with :w instead
+                    accelerator: process.platform === 'darwin' ? 'Cmd+S' : undefined,
                     enabled: callbacks.isFocusedWindow,
                     click: callbacks.save
                 },
